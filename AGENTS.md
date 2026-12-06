@@ -79,6 +79,7 @@ Update this map whenever a feature is added:
         002_seed_vizag.sql               # 6 Vizag risk zones, 6 units, 4 baseline incidents & reset_demo_state()
         003_trust_override_rls.sql       # Scoped commander trust override RLS on raw_reports
         004_security_hardening.sql       # Append-only logs, unit lock, 150m geo-lock trigger, storage & cooldown
+        005_grants_and_safeupdate.sql    # Explicit schema/table grants & pg_safeupdate WHERE true fix
       functions/
         ingest-signal/
           index.ts                       # Edge Function HTTP entrypoint, CORS, bounded rate limit & pipeline
