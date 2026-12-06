@@ -21,8 +21,8 @@ function RouteLoadingFallback({ label }: { label: string }) {
 
 export function App() {
   return (
-    <BrowserRouter>
-      <div className="min-h-screen bg-[#0B0E14] text-[#F1F5F9]">
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <div className="min-h-screen bg-[#09090B] text-[#F4F4F5]">
         <AppHeader />
         <Routes>
           <Route path="/" element={<HeroSection />} />

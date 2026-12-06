@@ -37,8 +37,9 @@ export function useHeroStats() {
   const [lastTestResult, setLastTestResult] = useState<HeroTestResult | null>(null)
 
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  const citizenUrl = `${origin}/field?tab=citizen`
-  const responderUrl = `${origin}/field?tab=responder`
+  const baseUrl = `${origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}`
+  const citizenUrl = `${baseUrl}/field?tab=citizen`
+  const responderUrl = `${baseUrl}/field?tab=responder`
 
   const loadHeroMetrics = useCallback(async () => {
     if (!supabase) return

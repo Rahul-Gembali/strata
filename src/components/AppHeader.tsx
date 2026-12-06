@@ -20,6 +20,7 @@ const SPRING_TRANSITION = {
 export function AppHeader() {
   const [qrOpen, setQrOpen] = useState(false)
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
+  const baseUrl = `${origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}`
 
   return (
     <>
@@ -95,8 +96,8 @@ export function AppHeader() {
       <QrJudgeModal
         open={qrOpen}
         onOpenChange={setQrOpen}
-        citizenUrl={`${origin}/field?tab=citizen`}
-        responderUrl={`${origin}/field?tab=responder`}
+        citizenUrl={`${baseUrl}/field?tab=citizen`}
+        responderUrl={`${baseUrl}/field?tab=responder`}
       />
     </>
   )
