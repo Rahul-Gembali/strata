@@ -1,8 +1,8 @@
 import { ArrowsClockwise, CloudSlash, WifiHigh } from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
 import { Label } from '@/components/ui/label'
+import { MagneticBarrierSwitch } from '@/components/ui/magnetic-barrier-switch'
 import { NumberTicker } from '@/components/ui/number-ticker'
-import { Switch } from '@/components/ui/switch'
 import { TacticalFrame } from '@/components/ui/tactical-frame'
 import { foley } from '@/lib/foley'
 
@@ -78,23 +78,17 @@ export function OfflineStatusBanner({
             </motion.button>
           )}
 
-          <label
-            htmlFor="dead-zone-switch"
-            className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[2px] border border-white/[0.08] bg-[#09090B] px-3"
-          >
-            <Switch
+          <div className="flex min-h-[44px] items-center gap-2 rounded-[2px] border border-white/[0.08] bg-[#09090B] px-3">
+            <MagneticBarrierSwitch
               id="dead-zone-switch"
               checked={isDeadZoneSimulated}
-              onCheckedChange={(checked) => {
-                foley.unlock()
-                foley.click(checked ? 620 : 940, 0.05)
-                onToggleDeadZone(checked)
-              }}
+              onCheckedChange={onToggleDeadZone}
+              ariaLabel="Simulate Dead Zone"
             />
             <Label htmlFor="dead-zone-switch" className="cursor-pointer font-mono-kpi text-[11px] text-[#F4F4F5]">
               Simulate Dead Zone
             </Label>
-          </label>
+          </div>
         </div>
       </div>
     </TacticalFrame>

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppHeader } from '@/components/AppHeader'
+import { ThemeWaveOverlay } from '@/components/ui/eclipse-theme-toggle'
 import { Toaster } from '@/components/ui/sonner'
 import { HeroSection } from '@/features/hero/HeroSection'
 
@@ -22,6 +23,7 @@ function RouteLoadingFallback({ label }: { label: string }) {
 export function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <ThemeWaveOverlay />
       <div className="min-h-screen bg-[#09090B] text-[#F4F4F5]">
         <AppHeader />
         <Routes>

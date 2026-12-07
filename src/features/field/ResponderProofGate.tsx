@@ -1,7 +1,8 @@
-import { useState, type ChangeEvent } from 'react'
-import { Camera, CheckCircle, Crosshair, Lock, ShieldCheck, Warning } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { CheckCircle, Crosshair, Lock, ShieldCheck, Warning } from '@phosphor-icons/react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { HydraulicHoldButton } from '@/components/ui/hydraulic-hold-button'
+import { TrampolineDropzone } from '@/components/ui/trampoline-dropzone'
 import type { ActiveFieldTask } from '@/features/field/useFieldOps'
 import { foley } from '@/lib/foley'
 import { distanceMeters } from '@/lib/triageMath'
@@ -40,9 +41,7 @@ export function ResponderProofGate({
   const passedCount = (beforeUrl ? 1 : 0) + (afterUrl ? 1 : 0) + (geoLocked ? 1 : 0)
   const allChecksPass = passedCount === 3
 
-  async function handleFile(e: ChangeEvent<HTMLInputElement>, setter: (v: string) => void) {
-    const file = e.target.files?.[0]
-    if (!file) return
+  async function handleFileSelected(file: File, setter: (v: string) => void) {
     setter(await onCompressFile(file))
   }
 
@@ -143,16 +142,6 @@ export function ResponderProofGate({
               <span className="font-mono-kpi text-[10px] tracking-wider text-[#A1A1AA]">
                 {slot.tag} PHOTO
               </span>
-              <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-[2px] border border-white/[0.1] bg-[#09090B] px-2.5 font-mono-kpi text-[10px] text-[#F4F4F5] hover:border-white/25">
-                <Camera className="size-3.5 text-[#A1A1AA]" /> Camera
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  onChange={(e) => void handleFile(e, slot.setUrl)}
-                  className="hidden"
-                />
-              </label>
             </div>
 
             {slot.url ? (
@@ -164,17 +153,24 @@ export function ResponderProofGate({
                 <img src={slot.url} alt={slot.tag} className="h-20 w-full object-cover" />
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  foley.unlock()
-                  foley.click(960, 0.045)
-                  slot.setUrl(onCaptureDemoPhoto(slot.tag, task.incident.title))
-                }}
-                className="tactile-press min-h-[44px] w-full rounded-[2px] border border-white/[0.1] bg-[#09090B] px-3 text-xs font-medium text-[#F4F4F5] hover:border-white/25"
-              >
-                {slot.btn}
-              </button>
+              <div className="space-y-2">
+                <TrampolineDropzone
+                  onFileSelected={(file) => handleFileSelected(file, slot.setUrl)}
+                  hasMedia={Boolean(slot.url)}
+                  label={`DROP OR CAPTURE ${slot.tag}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    foley.unlock()
+                    foley.click(960, 0.045)
+                    slot.setUrl(onCaptureDemoPhoto(slot.tag, task.incident.title))
+                  }}
+                  className="tactile-press min-h-[44px] w-full rounded-[2px] border border-white/[0.1] bg-[#09090B] px-3 text-xs font-medium text-[#F4F4F5] hover:border-white/25"
+                >
+                  {slot.btn}
+                </button>
+              </div>
             )}
           </div>
         ))}

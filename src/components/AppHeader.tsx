@@ -1,8 +1,9 @@
-import { useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 import { Command, Compass, QrCode, ShieldCheck } from '@phosphor-icons/react'
-import { motion } from 'framer-motion'
 import { QrJudgeModal } from '@/components/QrJudgeModal'
+import { EclipseThemeToggle } from '@/components/ui/eclipse-theme-toggle'
+import { foley } from '@/lib/foley'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Overview', icon: Compass },
@@ -10,17 +11,108 @@ const NAV_ITEMS = [
   { to: '/field', label: 'Field / Citizen', icon: ShieldCheck },
 ] as const
 
-const SPRING_TRANSITION = {
-  type: 'spring' as const,
-  stiffness: 420,
-  damping: 32,
-  mass: 0.8,
-}
-
 export function AppHeader() {
   const [qrOpen, setQrOpen] = useState(false)
+  const [foleyOn, setFoleyOn] = useState(() => foley.isEnabled())
+  const { pathname } = useLocation()
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
   const baseUrl = `${origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}`
+
+  const railRef = useRef<HTMLElement>(null)
+  const pillRef = useRef<HTMLDivElement>(null)
+  const linkRefs = useRef<Array<HTMLAnchorElement | null>>([])
+
+  const activeIndex = Math.max(
+    0,
+    NAV_ITEMS.findIndex((item) => (item.to === '/' ? pathname === '/' : pathname.startsWith(item.to))),
+  )
+
+  const simRef = useRef({
+    idx: activeIndex,
+    x: 0,
+    vx: 0,
+    rx: 0,
+    rvx: 0,
+    w: 88,
+    initialized: false,
+  })
+
+  useEffect(() => {
+    const s = simRef.current
+    if (activeIndex !== s.idx) {
+      const dir = activeIndex > s.idx ? 1 : -1
+      s.rvx -= dir * 48
+      s.vx += dir * 120
+      s.idx = activeIndex
+      foley.unlock()
+      foley.latch(dir > 0)
+    }
+  }, [activeIndex])
+
+  useEffect(() => {
+    const syncImmediate = () => {
+      const el = linkRefs.current[simRef.current.idx]
+      if (!el) return
+      simRef.current.w = el.offsetWidth
+      if (!simRef.current.initialized) {
+        simRef.current.x = el.offsetLeft - 4
+        simRef.current.initialized = true
+      }
+    }
+
+    syncImmediate()
+    let ro: ResizeObserver | null = null
+    if (typeof ResizeObserver !== 'undefined' && railRef.current) {
+      ro = new ResizeObserver(syncImmediate)
+      ro.observe(railRef.current)
+    }
+
+    let rafId = 0
+    let last = performance.now()
+
+    const tick = (now: number) => {
+      const frameDt = Math.min(0.033, Math.max(0.001, (now - last) / 1000))
+      last = now
+      const s = simRef.current
+      const el = linkRefs.current[s.idx]
+
+      if (el) {
+        s.w = el.offsetWidth
+        const tx = el.offsetLeft - 4
+        if (!s.initialized) {
+          s.x = tx
+          s.initialized = true
+        }
+
+        const dt = frameDt / 4
+        for (let i = 0; i < 4; i += 1) {
+          s.vx += (-340 * (s.x - tx) - 17.5 * s.vx) * dt
+          s.x += s.vx * dt
+          s.rvx += (-280 * s.rx - 18 * s.rvx) * dt
+          s.rx += s.rvx * dt
+        }
+
+        const sx = 1 + Math.min(0.32, Math.abs(s.vx) * 0.00034)
+        const sy = 1 / sx
+
+        if (pillRef.current) {
+          pillRef.current.style.width = `${s.w}px`
+          pillRef.current.style.transform = `translate3d(${s.x.toFixed(2)}px,0,0) scale(${sx.toFixed(3)},${sy.toFixed(3)})`
+        }
+        if (railRef.current) {
+          railRef.current.style.transform = `translate3d(${s.rx.toFixed(2)}px,0,0)`
+        }
+      }
+
+      rafId = window.requestAnimationFrame(tick)
+    }
+
+    rafId = window.requestAnimationFrame(tick)
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      ro?.disconnect()
+    }
+  }, [])
 
   return (
     <>
@@ -42,46 +134,63 @@ export function AppHeader() {
         </div>
 
         <nav
+          ref={railRef}
           aria-label="Demo Role Switcher"
-          className="flex items-center gap-1 rounded-md border border-white/[0.08] bg-[#111113] p-1"
+          className="relative flex items-center gap-1 rounded-md border border-white/[0.08] bg-[#111113] p-1"
         >
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+          <div
+            ref={pillRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1 left-1 z-0 h-[calc(100%-8px)] rounded border border-white/[0.16] bg-[#18181B]"
+          >
+            <span className="absolute bottom-0 left-1/2 h-[2px] w-4 -translate-x-1/2 rounded-full bg-[#FF4500]" />
+          </div>
+
+          {NAV_ITEMS.map(({ to, label, icon: Icon }, idx) => (
             <NavLink
               key={to}
+              ref={(el) => {
+                linkRefs.current[idx] = el
+              }}
               to={to}
               end={to === '/'}
+              data-foley="custom"
               className={({ isActive }) =>
                 [
-                  'relative flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                  'relative z-10 flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors',
                   isActive ? 'text-[#F4F4F5]' : 'text-[#71717A] hover:text-[#F4F4F5]',
                 ].join(' ')
               }
             >
               {({ isActive }) => (
                 <>
-                  {isActive && (
-                    <motion.span
-                      layoutId="strata-nav-pill"
-                      transition={SPRING_TRANSITION}
-                      className="absolute inset-0 rounded border border-white/[0.16] bg-[#18181B]"
-                    >
-                      <span className="absolute bottom-0 left-1/2 h-[2px] w-4 -translate-x-1/2 rounded-full bg-[#FF4500]" />
-                    </motion.span>
-                  )}
                   <Icon
                     weight={isActive ? 'duotone' : 'regular'}
-                    className={
-                      isActive ? 'relative z-10 size-3.5 text-[#F4F4F5]' : 'relative z-10 size-3.5'
-                    }
+                    className="size-3.5 shrink-0"
                   />
-                  <span className="relative z-10 hidden sm:inline">{label}</span>
+                  <span className="hidden whitespace-nowrap sm:inline">{label}</span>
                 </>
               )}
             </NavLink>
           ))}
         </nav>
 
-        <div className="flex items-center justify-end">
+        <div className="flex items-center justify-end gap-1.5">
+          <button
+            type="button"
+            data-foley="custom"
+            onClick={() => setFoleyOn(foley.toggle())}
+            title="Toggle Web Audio Tactile Foley"
+            className="tactile-press inline-flex h-8 items-center gap-1.5 rounded border border-white/[0.08] bg-[#111113] px-2 font-mono-kpi text-[10px] font-medium text-[#71717A] hover:border-white/[0.16] hover:text-[#F4F4F5]"
+          >
+            <span
+              className={`size-1.5 rounded-full ${foleyOn ? 'bg-[#FF4500]' : 'bg-[#71717A]'}`}
+            />
+            <span className="hidden md:inline">{foleyOn ? 'FOLEY' : 'MUTED'}</span>
+          </button>
+
+          <EclipseThemeToggle />
+
           <button
             type="button"
             onClick={() => setQrOpen(true)}

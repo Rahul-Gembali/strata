@@ -179,6 +179,12 @@ export function ParticleFieldBg({ pulseTrigger = 0 }: ParticleFieldBgProps) {
       const cy = w >= 900 ? h * 0.41 : h * 0.32
       const maxR = Math.min(w * 0.23, h * 0.33)
 
+      const isLight =
+        typeof document !== 'undefined' &&
+        document.documentElement.classList.contains('light-mode')
+      const inkRgb = isLight ? '10, 10, 11' : '244, 244, 245'
+      const lineRgb = isLight ? '10, 10, 11' : '255, 255, 255'
+
       // Concentric range rings: 1km, 2.5km, 5km
       const rings = [
         { r: maxR * 0.36, label: '1KM' },
@@ -190,7 +196,7 @@ export function ParticleFieldBg({ pulseTrigger = 0 }: ParticleFieldBgProps) {
       for (const ring of rings) {
         ctx.beginPath()
         ctx.arc(cx, cy, ring.r, 0, Math.PI * 2)
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)'
+        ctx.strokeStyle = `rgba(${lineRgb}, 0.09)`
         ctx.lineWidth = 1
         ctx.stroke()
 
@@ -200,7 +206,7 @@ export function ParticleFieldBg({ pulseTrigger = 0 }: ParticleFieldBgProps) {
       }
 
       // Crosshair axes + degree ticks
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)'
+      ctx.strokeStyle = `rgba(${lineRgb}, 0.06)`
       ctx.beginPath()
       ctx.moveTo(cx - maxR - 14, cy)
       ctx.lineTo(cx + maxR + 14, cy)
@@ -214,7 +220,7 @@ export function ParticleFieldBg({ pulseTrigger = 0 }: ParticleFieldBgProps) {
         ctx.beginPath()
         ctx.moveTo(cx + Math.cos(rad) * inner, cy + Math.sin(rad) * inner)
         ctx.lineTo(cx + Math.cos(rad) * maxR, cy + Math.sin(rad) * maxR)
-        ctx.strokeStyle = deg % 45 === 0 ? 'rgba(244, 244, 245, 0.24)' : 'rgba(255, 255, 255, 0.1)'
+        ctx.strokeStyle = deg % 45 === 0 ? `rgba(${inkRgb}, 0.24)` : `rgba(${lineRgb}, 0.1)`
         ctx.stroke()
       }
 
@@ -263,18 +269,18 @@ export function ParticleFieldBg({ pulseTrigger = 0 }: ParticleFieldBgProps) {
         } else {
           ctx.beginPath()
           ctx.arc(node.nx, node.ny, 6, 0, Math.PI * 2)
-          ctx.strokeStyle = 'rgba(244, 244, 245, 0.25)'
+          ctx.strokeStyle = `rgba(${inkRgb}, 0.25)`
           ctx.lineWidth = 1
           ctx.stroke()
 
           ctx.beginPath()
           ctx.arc(node.nx, node.ny, 2.2, 0, Math.PI * 2)
-          ctx.fillStyle = '#F4F4F5'
+          ctx.fillStyle = isLight ? '#0A0A0B' : '#F4F4F5'
           ctx.fill()
         }
 
         ctx.font = '9.5px "JetBrains Mono", monospace'
-        ctx.fillStyle = node.critical ? '#FF4500' : 'rgba(244, 244, 245, 0.72)'
+        ctx.fillStyle = node.critical ? '#FF4500' : `rgba(${inkRgb}, 0.72)`
         ctx.fillText(node.label, node.nx + 10, node.ny + 3)
       }
 
@@ -318,6 +324,11 @@ export function ParticleFieldBg({ pulseTrigger = 0 }: ParticleFieldBgProps) {
 
     const renderFrame = (animated: boolean) => {
       const { width, height } = sizeRef.current
+      const isLight =
+        typeof document !== 'undefined' &&
+        document.documentElement.classList.contains('light-mode')
+      const inkRgb = isLight ? '10, 10, 11' : '244, 244, 245'
+      const lineRgb = isLight ? '10, 10, 11' : '255, 255, 255'
       ctx.clearRect(0, 0, width, height)
 
       // Update & draw ambient constellation particles
@@ -344,7 +355,7 @@ export function ParticleFieldBg({ pulseTrigger = 0 }: ParticleFieldBgProps) {
           if (p.y > height) p.y = 0
         }
 
-        ctx.fillStyle = `rgba(244, 244, 245, ${p.alpha.toFixed(2)})`
+        ctx.fillStyle = `rgba(${inkRgb}, ${p.alpha.toFixed(2)})`
         ctx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size)
       }
 
@@ -360,7 +371,7 @@ export function ParticleFieldBg({ pulseTrigger = 0 }: ParticleFieldBgProps) {
             ctx.beginPath()
             ctx.moveTo(a.x, a.y)
             ctx.lineTo(b.x, b.y)
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)'
+            ctx.strokeStyle = `rgba(${lineRgb}, 0.06)`
             ctx.stroke()
           }
         }
@@ -458,7 +469,7 @@ export function ParticleFieldBg({ pulseTrigger = 0 }: ParticleFieldBgProps) {
       <canvas ref={canvasRef} className="block h-full w-full" />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_34%,rgba(9,9,11,0.82)_0%,rgba(9,9,11,0.35)_48%,rgba(9,9,11,0.08)_100%)]"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_34%,rgba(9,9,11,0.82)_0%,rgba(9,9,11,0.35)_48%,rgba(9,9,11,0.08)_100%)] [.light-mode_&]:hidden"
       />
     </div>
   )

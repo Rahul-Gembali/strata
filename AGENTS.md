@@ -40,7 +40,7 @@ Update this map whenever a feature is added:
         AppHeader.tsx                    # 56px top bar + STRATA mark, Live QR button & Demo Role Switcher
         QrJudgeModal.tsx                 # Reusable high-contrast QR modal for Citizen & Responder mobile URLs
         SafeEvidenceImage.tsx            # Resilient image component with dark fallback icon
-        ui/                              # shadcn/ui CLI primitives + border-beam, hydraulic-hold-button, magnetic, mechanical-stamp-button, number-ticker, tactical-frame, text-scramble
+        ui/                              # shadcn/ui CLI primitives + border-beam, eclipse-theme-toggle, hydraulic-hold-button, magnetic, magnetic-barrier-switch, mechanical-stamp-button, number-ticker, tactical-frame, text-scramble, trampoline-dropzone
       features/
         hero/
           useHeroStats.ts                # Hero Brain: Realtime incident counters & fireQuickSignal()
@@ -67,7 +67,8 @@ Update this map whenever a feature is added:
           SurgeControlBar.tsx            # Compact ~48px storm replay toolbar & outcome ticker (Face)
       lib/
         utils.ts                         # shadcn cn() helper
-        foley.ts                         # Procedural Web Audio tactile foley synthesizer (click, stamp, boing)
+        foley.ts                         # Procedural Web Audio tactile foley synthesizer (click, latch, pop, stamp, boing, whoosh)
+        themeEngine.ts                   # KINETIK Light/Dark theme controller + atmospheric radial wave emitter
         supabase.ts                      # Safe-init Supabase client, 6-table contracts, ingestSignal() & resetDemoState()
         geoData.ts                       # VIZAG_CENTER + 6 GeoJSON RISK_ZONES + zone style map
         triageMath.ts                    # Haversine distance, unit ranking & blocked-road detour detection

@@ -1,6 +1,5 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import {
-  Camera,
   CheckCircle,
   Crosshair,
   PaperPlaneTilt,
@@ -12,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { TacticalFrame } from '@/components/ui/tactical-frame'
 import { Textarea } from '@/components/ui/textarea'
+import { TrampolineDropzone } from '@/components/ui/trampoline-dropzone'
 import type { CitizenReceipt } from '@/features/field/useFieldOps'
 import { foley } from '@/lib/foley'
 import type { SourceChannel } from '@/lib/supabase'
@@ -66,9 +66,7 @@ export function CitizenReportView({
   const [claimedTimestamp, setClaimedTimestamp] = useState<string | undefined>(undefined)
   const [receipt, setReceipt] = useState<CitizenReceipt | null>(null)
 
-  async function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
+  async function handleFileSelected(file: File) {
     const [compressed, buffer] = await Promise.all([
       onCompressFile(file),
       file.arrayBuffer(),
@@ -246,18 +244,13 @@ export function CitizenReportView({
               Photo Evidence &amp; Trust Check
             </Label>
 
+            <TrampolineDropzone
+              onFileSelected={handleFileSelected}
+              hasMedia={Boolean(mediaDataUrl)}
+              label="DROP FIELD PHOTO OR TAP TO CAPTURE"
+            />
+
             <div className="flex flex-wrap items-center gap-2">
-              <label className="tactile-press inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[2px] border border-white/[0.12] bg-[#09090B] px-3 text-xs font-medium text-[#F4F4F5] hover:border-white/25">
-                <Camera weight="regular" className="size-4 text-[#A1A1AA]" />
-                Capture Photo
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  onChange={handleFileChange}
-                  className="hidden"
-                />
-              </label>
 
               <button
                 type="button"

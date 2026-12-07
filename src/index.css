@@ -92,6 +92,83 @@
     color-scheme: dark;
   }
 
+  html.light-mode,
+  html.light-mode body {
+    --bg-canvas: #FAFAFA;
+    --bg-surface: #FFFFFF;
+    --bg-elevated: #F1F1F3;
+    --border-hairline: #E4E4E7;
+    --border-strong: #D4D4D8;
+    --text-primary: #0A0A0B;
+    --text-muted: #71717A;
+    --background: #FAFAFA;
+    --foreground: #0A0A0B;
+    --card: #FFFFFF;
+    --card-foreground: #0A0A0B;
+    --popover: #FFFFFF;
+    --popover-foreground: #0A0A0B;
+    --primary: #0A0A0B;
+    --primary-foreground: #FAFAFA;
+    --secondary: #F1F1F3;
+    --secondary-foreground: #0A0A0B;
+    --muted: #F1F1F3;
+    --muted-foreground: #71717A;
+    --accent: #F1F1F3;
+    --accent-foreground: #0A0A0B;
+    --border: #E4E4E7;
+    color-scheme: light;
+  }
+
+  /* Daylight adaptation for hardcoded Obsidian surfaces when Light Mode is active */
+  html.light-mode .bg-\[\#09090B\],
+  html.light-mode .bg-\[\#09090B\]\/90,
+  html.light-mode .bg-\[\#09090B\]\/85,
+  html.light-mode .bg-\[\#0C0C0E\]\/85 {
+    background-color: #FAFAFA !important;
+  }
+
+  html.light-mode .bg-\[\#111113\],
+  html.light-mode .bg-\[\#111113\]\/95,
+  html.light-mode .bg-\[\#111113\]\/90,
+  html.light-mode .bg-\[\#111113\]\/80,
+  html.light-mode .bg-\[\#111113\]\/70,
+  html.light-mode .bg-\[\#111113\]\/60 {
+    background-color: #FFFFFF !important;
+  }
+
+  html.light-mode .bg-\[\#18181B\] {
+    background-color: #F1F1F3 !important;
+  }
+
+  html.light-mode .text-\[\#F4F4F5\] {
+    color: #0A0A0B !important;
+  }
+
+  html.light-mode .text-\[\#A1A1AA\] {
+    color: #52525B !important;
+  }
+
+  html.light-mode .border-white\/\[0\.08\],
+  html.light-mode .border-white\/\[0\.1\],
+  html.light-mode .border-white\/\[0\.12\],
+  html.light-mode .border-white\/\[0\.14\],
+  html.light-mode .border-white\/\[0\.16\],
+  html.light-mode .border-white\/15 {
+    border-color: #E4E4E7 !important;
+  }
+
+  html.light-mode .divide-white\/\[0\.08\] > :not(:last-child) {
+    border-color: #E4E4E7 !important;
+  }
+
+  html.light-mode .leaflet-tile-pane {
+    filter: none !important;
+  }
+
+  html.light-mode .leaflet-container {
+    background: #F4F4F5 !important;
+  }
+
   h1,
   h2,
   h3 {

@@ -41,8 +41,8 @@ export function QrJudgeModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-white/[0.12] bg-[#09090B] p-4 text-[#F4F4F5] sm:max-w-md">
-        <TacticalFrame className="rounded-[2px] bg-[#111113] p-4">
+      <DialogContent className="border-0 bg-transparent p-0 text-[#F4F4F5] shadow-none sm:max-w-md">
+        <TacticalFrame className="w-full min-w-0 rounded-[2px] bg-[#111113] p-4">
           <DialogHeader className="space-y-1.5 border-b border-white/[0.08] pb-3">
             <DialogTitle className="flex items-center gap-2 font-heading text-sm font-semibold tracking-wide text-[#F4F4F5]">
               <QrCode weight="regular" className="size-4 text-[#FF4500]" />
@@ -98,8 +98,8 @@ export function QrJudgeModal({
               </div>
             </div>
 
-            <div className="flex w-full items-center justify-between gap-2 rounded-[2px] border border-white/[0.08] bg-[#111113] px-2.5 py-1.5">
-              <span className="truncate font-mono-kpi text-[11px] text-[#71717A]">{activeUrl}</span>
+            <div className="flex w-full min-w-0 items-center justify-between gap-2 rounded-[2px] border border-white/[0.08] bg-[#111113] px-2.5 py-1.5">
+              <span className="min-w-0 flex-1 truncate font-mono-kpi text-[11px] text-[#71717A]">{activeUrl}</span>
               <MechanicalStampButton onStamp={handleCopy} idleLabel="COPY LINK" copiedLabel="COPIED ✓" />
             </div>
           </div>
